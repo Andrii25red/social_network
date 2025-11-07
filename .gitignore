@@ -1,0 +1,14 @@
+.idea/
+*.log
+*.tmp
+.comands.txt
+venv/
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv
+
+media/publications/*

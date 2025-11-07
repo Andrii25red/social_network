@@ -1,0 +1,74 @@
+{% extends "posts/base.html" %}
+
+{% block title %}
+    {% if profile.username %}
+        {{ profile.username }}
+    {% endif %}
+{% endblock title %}
+
+{% block content %}
+<div class="container py-4">
+
+    {% if profile %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <!-- Профільна картка -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <h2 class="card-title">{{ profile.username }}</h2>
+
+                    <div class="d-flex justify-content-center gap-3 my-3">
+                        <div>
+                            <strong>{{ profile.profile.publications_count }}</strong>
+                            <div class="text-muted">Постів</div>
+                        </div>
+                        <div>
+                            <strong>{{ profile.profile.followers_count }}</strong>
+                            <div class="text-muted">Підписників</div>
+                        </div>
+                        <div>
+                            <strong>{{ profile.profile.following_count }}</strong>
+                            <div class="text-muted">Підписок</div>
+                        </div>
+                    </div>
+
+                    {% if profile.profile.bio %}
+                        <p class="card-text fst-italic text-muted">{{ profile.profile.bio }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Публікації -->
+            {% if publications %}
+            <div class="row row-cols-1 row-cols-md-3 g-3">
+                {% for publication in publications %}
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        {% if publication.media_items.all %}
+                            {% for media in publication.media_items.all %}
+                                {% if media.is_image %}
+                                    <img src="{{ media.file.url }}" class="card-img-top img-fluid rounded" alt="publication image">
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="card-body">
+                            <p class="card-text">{{ publication.caption|default:"Без опису" }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <div class="alert alert-info text-center" role="alert">
+                    Користувач ще не має публікацій.
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock content %}

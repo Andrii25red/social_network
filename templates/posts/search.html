@@ -1,0 +1,84 @@
+{% extends 'posts/base.html' %}
+
+{% block title %}
+    Пошук
+{% endblock title %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <form method="GET" action="" class="mb-4">
+                <div class="input-group input-group-lg shadow-sm">
+                    <input type="text" name="q"
+                           placeholder="🔍 Пошук за username або email"
+                           value="{{ request.GET.q }}"
+                           autocomplete="off"
+                           class="form-control rounded-start-pill pe-5"
+                           style="border-radius: 0.5rem 0 0 0.5rem !important;" />
+
+                    <button type="submit"
+                            class="btn btn-primary rounded-end-pill px-4"
+                            style="border-radius: 0 0.5rem 0.5rem 0 !important;">
+                        Пошук
+                    </button>
+
+                </div>
+
+            </form>
+            {% if accounts_list %}
+                <p class="text-muted small mb-3">
+                    Знайдено: **{{ accounts_list.count }}** користувач(ів)
+                </p>
+            {%elif request.GET.q%}
+                <p class="alert alert-warning">
+                    За запитом "**{{ request.GET.q }}**" нічого не знайдено.
+                </p>
+            {% else %}
+                <p class="text-muted mb-3">
+                    Введіть ім'я користувача або email для пошуку.
+                </p>
+            {% endif %}
+
+            {# Блок результатів #}
+            <ul class="list-group" id="search-results">
+                {% for account in accounts_list %}
+                    {% if account.username == user.username %}
+                        <a href="{% url 'account' %}"
+                           class="list-group-item list-group-item-action border-0 rounded-3 mb-2 p-3 shadow-sm hover-lift bg-light">
+                    {% else %}
+                        <a href="{% url 'profile' account.username %}"
+                           class="list-group-item list-group-item-action border-0 rounded-3 mb-2 p-3 shadow-sm hover-lift">
+                    {% endif %}
+                    <div class="d-flex w-100 justify-content-between align-items-center" >
+                        <div class="flex-grow-1 min-w-0">
+                            <p class="mb-0 fw-medium text-dark">{{account.username}}</p>
+                            {% if account.profile.uusername %}
+                                <p class="mb-0 text-muted small">@{{account.profile.uusername}}</p>
+                            {% else %}
+                                <p class="mb-0 fw-medium text-dark">{{account.emeil}}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+
+            </ul>
+            
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Кастомний стиль для ефекту підняття при наведенні (Hover Lift Effect) */
+    .hover-lift {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important; /* Легка тінь */
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-3px); /* Підняття на 3px */
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important; /* Більша тінь */
+    }
+</style>
+
+{% endblock content %}

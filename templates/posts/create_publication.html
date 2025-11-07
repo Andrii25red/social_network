@@ -1,0 +1,38 @@
+{% extends "posts/base.html" %}
+{% load widget_tweaks %}
+{% block title %}
+Створити
+{% endblock title %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Створити публікацію</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            {{ form.text.label_tag }}
+                            {{ form.text|add_class:"form-control" }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="mediaInput" class="form-label">Додати медіа</label>
+                            <input type="file" name="media" id="mediaInput" multiple accept="image/*,video/*" class="form-control">
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Опублікувати</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

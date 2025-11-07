@@ -1,0 +1,146 @@
+{% extends 'posts/base.html' %}
+
+{% block title %}
+    Профіль | {{ account_deteil.username|default:"Користувач" }}
+{% endblock title %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-4 col-md-5">
+            <div class="card bg-dark text-white border-0 shadow-lg profile-card h-100">
+                <div class="card-body text-center d-flex flex-column align-items-center">
+
+                    <div class="avatar-container mb-4">
+                        <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center" style="width: 120px; height: 120px;">
+                            <i class="bi bi-person-fill display-4 text-white"></i>
+                        </div>
+                    </div>
+
+                    <h3 class="card-title text-primary mb-2 fw-bold">{{ account_deteil.username|default:"Користувач" }}</h3>
+                    <p class="card-text mb-3 text-white fs-5">{{ account_deteil.email|default:"Немає email" }}</p>
+
+                    <hr class="w-75 bg-secondary-subtle">
+
+                    <p class="text-light mb-4 flex-grow-1 profile-bio">{{ account_deteil.profile.bio|default:"👋 Привіт! Біографія ще не вказана. Розкажіть про себе!" }}</p>
+
+                    <a href="{% url 'update_account' %}" class="btn btn-primary btn-lg w-100 mt-auto shadow-sm profile-button">
+                        <i class="bi bi-pencil-square me-2"></i>Змінити профіль
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 col-md-7">
+            <h2 class="mb-4 text-white border-bottom border-primary pb-2 fw-light">
+                <i class="bi bi-journal-text me-2"></i>Публікації
+            </h2>
+
+            {% for publication in account_deteil.profile.publicatones.all %}
+                <div class="card mb-4 bg-dark text-light border-secondary shadow transition-hover publication-card">
+                    <div class="card-body">
+                        {% if publication.text %}
+                            <p class="card-text mb-3 text-white fs-5">{{ publication.text|linebreaks }}</p>
+                            {% if publication.media_items.all %}<hr class="my-3 text-secondary-subtle">{% endif %}
+                        {% endif %}
+
+                        {% if publication.media_items.all %}
+                            <div class="row g-3">
+                                {% for media in publication.media_items.all %}
+                                    <div class="col-md-4 col-sm-6">
+                                        {% if media.is_image %}
+                                            <img src="{{ media.file.url }}" class="img-fluid rounded shadow-sm transition-scale media-item" alt="Зображення публікації" loading="lazy">
+                                        {% elif media.is_video %}
+                                            <video controls class="w-100 rounded shadow-sm media-item">
+                                                <source src="{{ media.file.url }}" type="video/mp4">
+                                                Ваш браузер не підтримує відтворення відео.
+                                            </video>
+                                        {% else %}
+                                            <a href="{{ media.file.url }}" class="btn btn-outline-info btn-sm w-100 mt-2" download>
+                                                <i class="bi bi-download me-1"></i>Завантажити файл
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 text-secondary">
+                            <small class="fw-light">
+                                <i class="bi bi-calendar-event me-1"></i> Опубліковано: {{ publication.time|date:"d.m.Y" }} о {{ publication.time|date:"H:i" }}
+                            </small>
+                            <span class="fs-5 fw-bold text-end">
+                                <i class="bi bi-heart-fill me-1 text-danger"></i> {{ publication.like_counte }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-secondary bg-dark text-white border-primary border-2 border-start" role="alert">
+                    <h5 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Поки що немає публікацій.</h5>
+                    <p class="mb-0">Створіть свою першу публікацію, щоб вона з'явилася тут!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom Styling for Dark Theme */
+    body {
+        background-color: #1a1a1a; /* Very dark background */
+    }
+
+    /* Profile Card Styling */
+    .profile-card {
+        border: 1px solid #333 !important;
+        background-color: #242424 !important; /* Slightly lighter dark for contrast */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+        padding: 20px;
+    }
+
+    .avatar-container {
+        border: 4px solid var(--bs-primary);
+        border-radius: 50%;
+        padding: 5px;
+        line-height: 1; /* Fix vertical alignment for icon */
+    }
+
+    .profile-bio {
+        font-style: italic;
+        border-left: 3px solid var(--bs-info);
+        padding-left: 10px;
+    }
+
+    /* Publication Card Styling */
+    .publication-card {
+        background-color: #1e1e1e !important;
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Hover effects from original code, improved slightly */
+    .transition-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5) !important; /* Deeper shadow */
+    }
+
+    .transition-scale img, .transition-scale video {
+        transition: transform 0.3s ease;
+        object-fit: cover;
+    }
+    .transition-scale img:hover {
+        transform: scale(1.03); /* Less aggressive zoom */
+        opacity: 0.9;
+    }
+
+    .media-item {
+        border: 1px solid #333;
+    }
+
+    /* Ensure link/icon colors are visible */
+    .text-primary { color: #0d6efd !important; }
+    .text-danger { color: #dc3545 !important; }
+
+</style>
+{% endblock content %}
